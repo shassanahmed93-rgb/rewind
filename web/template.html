@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewind</title>
+<style>
+:root{--ink:#1b2440;--soft:#5a6480;--line:#d5daea;--bg:#eef1f9;--panel:#fff;--hot:#c4225e;--safe:#0b7468;--dead:#a9b1c8;--focus:#3450d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 24px 64px}
+h1{font-size:22px;margin:0;font-weight:700}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}p{margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{border:0;background:none;padding:8px 14px;border-radius:6px;font:inherit;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#verdict{font-size:clamp(30px,5vw,52px);line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:36px 0 8px;max-width:20ch;color:var(--hot);text-wrap:balance}
+#verdict.safe{color:var(--safe)}#sub{color:var(--soft);max-width:68ch;min-height:3em}
+.tape{background:var(--panel);border-radius:10px;padding:20px 24px 16px;margin:20px 0}
+.track{position:relative;height:190px;margin-left:86px}.lane{position:absolute;left:-86px;right:0;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.lane span{position:absolute;top:-10px;background:var(--panel);padding-right:8px}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid var(--panel);background:var(--hot);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer;transition:background .25s}
+.node.off{background:var(--panel);border:2px dashed var(--dead);color:var(--soft)}.node.blocked{background:var(--safe)}.node.cut{background:repeating-linear-gradient(45deg,#8f1845 0 6px,#7a2f56 6px 12px)}
+.node.later{opacity:.45}.node.now{box-shadow:0 0 0 4px var(--ink)}
+.names{display:grid;margin-left:86px;font-size:13px;line-height:1.3;text-align:center;gap:0}.names div{padding:0 5px}.names .gone{color:var(--soft);text-decoration:line-through}.names time{display:block;color:var(--soft)}
+.scrub{display:flex;gap:14px;align-items:center;margin-top:14px}.scrub input{flex:1;accent-color:var(--ink);height:28px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:6px;background:var(--ink);color:#fff;padding:7px 16px;cursor:pointer;min-width:72px}.plain{background:none;color:var(--focus);padding:4px 0;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;margin-top:32px}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ctl input{appearance:none;width:42px;height:24px;border-radius:12px;background:#8590ad;position:relative;margin:0;cursor:pointer;transition:background .2s}
+.ctl input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}.ctl input:checked{background:var(--safe)}.ctl input:checked::after{left:21px}
+.ctl small{display:block;color:var(--soft);font-size:13px}.ctl b{font-weight:600}.eff{font-size:14px;text-align:right;color:var(--soft)}.eff.good{color:var(--safe);font-weight:600}
+.resp{margin:12px 0;font-size:14px}.resp select{font:inherit;padding:4px 8px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+#detail ul{margin:4px 0 14px;padding-left:20px}pre{margin:6px 0;background:#e2e7f4;padding:9px 11px;border-radius:5px;font:12.5px/1.45 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+.meta{color:var(--soft);font-size:14px;margin-bottom:12px}
+section.more{margin-top:48px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}
+.scroll{overflow-x:auto}.note{color:var(--soft);font-size:14px;margin-top:10px;max-width:75ch}
+@media(max-width:760px){main{padding:18px 14px 48px}.two{grid-template-columns:minmax(0,1fr)}.names{display:none}.track,.lane{margin-left:0}.track{margin-left:24px;margin-right:20px}.lane{left:-24px;right:-20px}.lane span{top:-40px}.tape{padding:30px 14px 14px}.node{width:36px;height:36px;margin:-18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bar{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap}
+.own{background:var(--panel);border-radius:10px;padding:18px 24px;margin-top:20px}.own form{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:end;margin-top:12px}.own label{font-size:14px;display:grid;gap:4px}.own input{font:inherit;padding:6px 8px;border:1px solid #8590ad;border-radius:5px;max-width:100%}#msg{margin-top:12px;font-weight:600}#msg.bad{color:var(--hot)}
+.fill{height:12px;background:var(--safe);border-radius:3px;min-width:2px}#rank td:nth-child(2){width:38%;vertical-align:middle}
+dialog{border:0;border-radius:10px;padding:0;width:min(820px,94vw);max-height:92vh;color:var(--ink)}dialog::backdrop{background:#1b2440b0}
+#paper{padding:32px 40px;font-size:14.5px;line-height:1.45}#paper h2{font-size:26px;line-height:1.15;margin:0 0 4px}#paper h3{margin:18px 0 4px;font-size:16px}#paper table{font-size:14px}#paper th,#paper td{padding:5px 10px 5px 0}#paper ol,#paper ul{margin:4px 0;padding-left:22px}
+.acts{position:sticky;top:0;background:#e2e7f4;padding:10px 40px;display:flex;gap:12px}
+[hidden]{display:none!important}
+@media print{@page{size:A4;margin:14mm}body{background:#fff}main{display:none}dialog{position:static;width:auto;max-width:none;max-height:none;overflow:visible;margin:0}dialog::backdrop{display:none}.acts{display:none}#paper{padding:0;font-size:12px}#paper table,#paper h3{font-size:12.5px}#paper h2{font-size:22px}tr{break-inside:avoid}}
+</style></head><body><main>
+<header><h1>Rewind</h1><div class="bar"><button class="btn plain" id="ownb" aria-expanded="false">Use your own logs</button><button class="btn" id="rep">Report</button></div></header><div class="tabs" id="tabs" role="group" aria-label="Attack" style="margin-top:16px"></div>
+<section class="own" id="own" hidden><h2>Use your own logs</h2><p>Your files are read on this computer and are not sent anywhere or kept.</p>
+<p id="offline">To use this, close this page and double-click <b>start.bat</b> in the Rewind folder.</p>
+<form id="form"><label>Log files<input type="file" id="files" multiple required></label><label>Your office or VPN addresses (optional)<input id="trusted" placeholder="192.0.2.10, 192.0.2.11" size="28"></label><button class="btn">Check my logs</button></form>
+<p class="note">Works with web server access logs, AWS CloudTrail files (.json or .json.gz) and SSH sign-in logs (auth.log). Add an inventory.json to tell Rewind about your servers, approved changes and fake keys. Without it, theft of server keys can't be confirmed.</p><p id="msg" role="status"></p></section>
+<div aria-live="polite"><p id="verdict"></p><p id="sub"></p></div>
+<div class="tape"><div class="track" id="track"></div><div class="names" id="names"></div>
+<div class="scrub"><button class="btn" id="play">Play</button><input type="range" id="scrub" min="1" aria-label="Move through the attack"></div></div>
+<div class="two"><section><div class="top"><h2>Switch a control on</h2><button class="btn plain" id="reset">All off</button></div><div id="ctls"></div>
+<p class="resp"><label>Time to respond to an alert or trap <select id="mins"></select></label></p><p id="fix"></p></section>
+<section id="detail"></section></div>
+<section class="more"><h2>What to fix first</h2><p id="rankp"></p><div class="scroll"><table id="rank"></table></div><p class="note" id="rankn"></p></section>
+<section class="more"><h2>If one log had been missing</h2><div class="scroll"><table id="blind"></table></div></section>
+<section class="more"><h2>Looked suspicious, but did not raise an alert</h2><div class="scroll"><table id="benign"></table></div></section>
+<section class="more"><h2>Controls and audit references</h2><div class="scroll"><table id="refs"></table></div></section>
+<section class="more"><h2>How well it finds attacks</h2><div class="scroll"><table id="res"></table></div><p class="note" id="out"></p></section>
+<p class="note" style="margin-top:36px">All people, addresses and keys in the demo are invented. The replay models the attack that was recorded. It does not prove that a real attacker had no other way in.</p>
+</main><dialog id="dlg" aria-labelledby="rt"><div class="acts"><button class="btn" id="print">Print or save as PDF</button><button class="btn plain" id="close">Close</button></div><div id="paper"></div></dialog><script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),N=D.controls.map(c=>c.id);
+let ci=0,on=new Set,pos=1,mins="15",timer;
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+const C=()=>D.cases[ci],mask=s=>[...s].reduce((a,i)=>a|1<<N.indexOf(i),0),codes=s=>C().replays[mins][mask(s)];
+const ran=c=>c=="."||c=="~",day=s=>new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),hhmm=s=>{const a=C().steps;return(a[0].start.slice(0,10)!=a[a.length-1].start.slice(0,10)?day(s)+" ":"")+s.slice(11,16)},plural=(n,w)=>n+" "+w+(n==1?"":"s");
+function table(id,head,rows,empty){const t=$(id);t.replaceChildren();if(!rows.length){const r=t.insertRow();r.insertCell().textContent=empty;return}
+ const h=t.createTHead().insertRow();head.forEach(x=>{const e=el("th",x);e.scope="col";h.append(e)});const b=t.createTBody();rows.forEach(r=>{const tr=b.insertRow();r.forEach(x=>tr.insertCell().textContent=x)})}
+function status(i,c){const s=C().steps[i];if(c==".")return"This step goes ahead.";if(c=="~")return"Cut short. The team locked the attacker out while this was running.";if(c=="!")return"Never happens. The team had already locked the attacker out.";
+ if(c=="x")return"Never happens. It needed step "+(s.needs+1)+", which was stopped.";return"Blocked by “"+D.controls[+c].name+"”. "+D.controls[+c].why}
+function draw(){const c=C(),n=c.steps.length,z=codes(on),lanes=Object.keys(D.sources),x=i=>(i+.5)/n*100,y=i=>(lanes.indexOf(c.steps[i].source)+.5)/3*100;
+ const first=[...z].findIndex(k=>!ran(k)&&k!="~"),harm=c.harm.filter(i=>ran(z[i])),cut=c.harm.some(i=>z[i]=="~"),lost=[...z].filter(k=>!ran(k)).length;
+ const v=$("verdict");v.className=harm.length?"":"safe";
+ v.textContent=!harm.length?"Stopped at step "+(first+1)+" of "+n:cut?"Cut short, but some data still got out":on.size?(lost?c.damage?"Slowed, but the data still got out":"Slowed, but the attack still works":"No difference. The attack still works"):c.steps[harm[harm.length-1]].title;
+ $("sub").textContent=!on.size?"This is what happened. All "+n+" steps worked. Switch on a control below to see where the attack would have stopped.":lost?plural(lost,"step")+" of "+n+" would not have happened. "+(harm.length?"The last step still happens, so this is not enough on its own.":status(first,z[first])):on.has("keep")&&on.size==1?"Longer logs help you investigate afterwards. They do not stop anything.":cut?"The team responded while files were still being copied. A faster response would have saved them.":(on.has("alert")&&c.steps.some(q=>q.kind=="new_admin")||on.has("traps")&&c.steps.some(q=>q.kind.startsWith("trap")))?"The alert fired, but the response came too late.":"Nothing you switched on touches this attack.";
+ const t=$("track");if(t.dataset.k!=c.name){t.dataset.k=c.name;t.replaceChildren();lanes.forEach((l,i)=>{const d=el("div",null,"lane");d.style.top=(i+.5)/3*100+"%";d.append(el("span",D.sources[l]));t.append(d)});
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 100 100");s.setAttribute("preserveAspectRatio","none");s.setAttribute("aria-hidden","true");
+  for(let i=1;i<n;i++){const p=document.createElementNS(s.namespaceURI,"line");[["x1",x(i-1)],["y1",y(i-1)],["x2",x(i)],["y2",y(i)],["vector-effect","non-scaling-stroke"]].forEach(a=>p.setAttribute(...a));s.append(p)}t.append(s);
+  c.steps.forEach((q,i)=>{const b=el("button",i+1);b.style.left=x(i)+"%";b.style.top=y(i)+"%";b.onclick=()=>{stop();pos=i+1;draw()};t.append(b)})}
+ t.querySelectorAll("line").forEach((p,k)=>{const live=ran(z[k+1])&&k+2<=pos;p.setAttribute("stroke",live?"#c4225e":"#a9b1c8");p.setAttribute("stroke-width",live?4:2);p.setAttribute("stroke-dasharray",ran(z[k+1])?"":"5 6")});
+ t.querySelectorAll("button").forEach((b,i)=>{b.className="node"+(ran(z[i])?z[i]=="~"?" cut":"":/\d/.test(z[i])?" blocked":" off")+(i+1>pos?" later":"")+(i+1==pos?" now":"");b.setAttribute("aria-label","Step "+(i+1)+", "+c.steps[i].title+". "+status(i,z[i]))});
+ $("names").style.gridTemplateColumns="repeat("+n+",1fr)";$("names").replaceChildren(...c.steps.map((s,i)=>{const d=el("div");d.append(el("time",hhmm(s.start)),el("span",s.title,ran(z[i])?"":"gone"));return d}));
+ $("scrub").max=n;$("scrub").value=pos;$("scrub").setAttribute("aria-valuetext","Step "+pos+", "+c.steps[pos-1].title);
+ D.controls.forEach(k=>{const a=[...codes(new Set([k.id]))].filter(q=>!ran(q)).length,part=codes(new Set([k.id])).includes("~"),e=$("e-"+k.id);e.textContent=a?"Stops "+plural(a,"step"):part?"Cuts it short":"No effect here";e.className="eff"+(a?" good":"");$("c-"+k.id).checked=on.has(k.id)});
+ const s=c.steps[pos-1],d=$("detail");d.replaceChildren(el("h2","Step "+pos+": "+s.title),el("p",s.start.replace("T"," ").replace("Z"," UTC")+(s.ip?", from "+s.ip:"")+". ATT&CK "+s.technique,"meta"));
+ const st=el("p",status(pos-1,z[pos-1]));st.style.cssText="font-weight:600;margin-bottom:14px;color:"+(ran(z[pos-1])?"var(--hot)":"var(--safe)");d.append(st);
+ [["Why this looks like an attack",s.pro],["Could it be innocent?",s.con]].forEach(([h,l])=>{d.append(el("h3",h));const u=el("ul");l.forEach(q=>u.append(el("li",q)));d.append(u)});
+ if(s.inferred)d.append(el("p","The web log never shows the stolen key. Rewind links it to the next step because the same server's keys were used outside soon after.","note"));
+ d.append(el("h3","Log lines ("+s.evidence.length+" of "+s.count+")"));s.evidence.forEach(q=>{const p=el("pre",q.ref+"\n"+q.raw);p.tabIndex=0;d.append(p)});
+}
+function lower(){const c=C(),nm=i=>D.controls.find(k=>k.id==i).name;
+ $("fix").textContent=!c.fixes.length?"None of these controls stops this attack, alone or together.":c.fixes[0].length==1?"Any one of these stops "+(c.damage?"the damage":"this attack")+" (alarms answered in 15 minutes): "+c.fixes.map(f=>nm(f[0]).toLowerCase()).join("; ")+".":"Smallest set that works: "+c.fixes[0].map(nm).join(" + ")+".";
+ table("blind",["Missing log","What Rewind would have missed","Still raises an alert?"],Object.entries(c.blind).map(([k,b])=>[D.sources[k],b.missed.length?b.missed.map(i=>(i+1)+". "+c.steps[i].title).join("; "):"Nothing",b.alert?"Yes":"No"]));
+ table("benign",["What it saw","Why it was let go"],[...c.explained.map(e=>[e.title,e.why.join(". ")]),...c.ruled.map(e=>["Traffic from "+e.ip,e.why]),...c.watch.map(e=>[e.titles.join(", "),"Not enough on its own. Kept on a watch list"])],"Nothing.")}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+function tabs(){$("tabs").replaceChildren(...D.cases.map((c,i)=>{const b=el("button",c.name);b.onclick=()=>{stop();ci=i;pos=c.steps.length;on.clear();sync()};return b}))}tabs();
+D.controls.forEach(k=>{const l=el("label",null,"ctl"),i=el("input");i.type="checkbox";i.id="c-"+k.id;i.setAttribute("role","switch");i.onchange=()=>{i.checked?on.add(k.id):on.delete(k.id);draw()};const m=el("span");m.append(el("b",k.name),el("small",k.detail));const e=el("span");e.id="e-"+k.id;l.append(i,m,e);$("ctls").append(l)});
+D.minutes.forEach(m=>{const o=el("option",m+" minutes");o.value=m;$("mins").append(o)});$("mins").value=mins;$("mins").onchange=e=>{mins=e.target.value;draw()};
+$("scrub").oninput=e=>{stop();pos=+e.target.value;draw()};$("reset").onclick=()=>{on.clear();draw()};
+$("play").onclick=()=>{if(timer)return stop();pos=1;draw();$("play").textContent="Pause";timer=setInterval(()=>{if(pos>=C().steps.length)return stop();pos++;draw()},900)};
+function sync(){[...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i==ci));draw();lower()}
+table("refs",["Control","What it means","NIST 800-53","SOC 2"],D.controls.map(c=>[c.name,c.detail,c.nist,c.soc2]));
+const L={storefront:"Stolen server keys",nightlogin:"Guessed password",machinespeed:"Fast break-in",quietweek:"Normal days, no attack",patient:"Slow cloud attack, simple",slowkeys:"Slow stolen server keys",slowguess:"Slow password guessing",slowweb:"Slow break-in",crowded:"Slow attack among busy staff",traveller:"Harmless: working from a hotel",homeworkers:"Harmless: mistyped passwords at home",unseentheft:"Limit: theft not in any log",trapkey:"Unseen theft, thief takes a fake key",trapfile:"Unseen theft, thief opens a fake file",traphonest:"Harmless: staff touch a fake file",sloppyadmin:"Hard: real admin, no ticket"},R=D.results.own||{};
+table("res",["Test","Runs","Raised an alert","Attack steps found","Wrong steps"],Object.entries(R).map(([k,r])=>[L[k]||k,r.runs,r.alerted+(r.attack?r.watched?" ("+r.watched+" put on watch list)":"":r.alerted?" (all false alarms)":" (correct)"),r.attack?r.steps_found+" of "+r.steps_total:"None to find",r.false_steps]),"Run the evaluation to fill this in.");
+$("out").textContent=D.results.outside||"";
+const nm=i=>D.controls.find(k=>k.id==i).name,K=D.results.ranking;
+if(K){$("rankp").textContent="Best order across "+K.attacks+" replayed attacks of "+K.types+" kinds: "+K.order.map((o,i)=>(i+1)+". "+nm(o.id)+" ("+o.total+" of "+K.attacks+" stopped so far)").join("  ")+".";
+ table("rank",["Control","Attacks it stops on its own","Count"],K.alone.map(a=>[nm(a.id),"",a.stopped+" of "+K.attacks]));[...$("rank").tBodies[0].rows].forEach((r,i)=>{const f=el("div",null,"fill");f.style.width=K.alone[i].stopped/K.attacks*100+"%";r.cells[1].append(f)});
+ $("rankn").textContent="Ties keep the list order. The order depends on which attacks were tested, and every kind counts the same. Real attacks are not spread evenly, so use this as a starting point. Attacks Rewind failed to find count as not stopped. Alarms are assumed to be answered in 15 minutes."}
+function report(){const c=C(),p=$("paper"),n=c.steps.length,last=c.damage?c.steps[c.harm[c.harm.length-1]]:null,f=c.fixes,when=s=>day(s)+" "+s.slice(0,4)+", "+s.slice(11,16)+" UTC";p.replaceChildren();
+ const h=el("h2",last?last.title:"Suspicious activity found");h.id="rt";p.append(h,el("p","Incident summary. "+c.name+". "+when(c.steps[0].start)+" to "+when(c.steps[n-1].end),"meta"));
+ const best=!f.length?null:f.find(x=>x.some(i=>K&&K.order.some(o=>o.id==i)))||f[0];
+ p.append(el("p",(last?"An attacker completed "+plural(n,"step")+", ending with: "+last.title.toLowerCase()+". ":"Rewind linked "+plural(n,"step")+", but saw no data leave. ")+(best?(best.length==1?"This control alone would have stopped it: ":"These controls together would have stopped it: ")+best.map(nm).join(" + ").toLowerCase()+".":last?"None of the controls tested would have stopped it.":"")));
+ p.append(el("h3","What happened"));const t=el("table"),b=t.createTBody();c.steps.forEach((s,i)=>{const r=b.insertRow();[i+1,when(s.start),s.title,s.pro[0]].forEach(x=>r.insertCell().textContent=x)});p.append(t);
+ p.append(el("h3","What would have stopped it"));const u=el("ul");f.forEach(x=>u.append(el("li",x.map(i=>{const k=D.controls.find(q=>q.id==i);return k.name+": "+k.detail+" (NIST "+k.nist+"; SOC 2 "+k.soc2+")"}).join(", with "))));if(!f.length)u.append(el("li","None of the controls tested. Look for one outside this list."));p.append(u);
+ p.append(el("h3","What to do now"));const o=el("ol"),kinds=new Set(c.steps.map(s=>s.kind)),any=(...a)=>a.some(k=>kinds.has(k));
+ if(any("role_key_outside","user_key_outside","cred_file","trap"))o.append(el("li","Cancel the stolen keys and end their sessions."));if(any("new_admin"))o.append(el("li","Remove the user the attacker created and check for others."));if(any("login","spray"))o.append(el("li","Reset the password of any account that was guessed."));if(any("webshell","shell","cron"))o.append(el("li","Take the server offline, keep a copy as evidence and rebuild it."));if(any("stop_logging"))o.append(el("li","Turn cloud logging back on and note the gap."));if(any("share_snapshot"))o.append(el("li","Stop sharing the disk copy."));if(any("sqli","enum","probe","ssrf"))o.append(el("li","Fix the weak page on the website."));if(last)o.append(el("li","Ask legal or privacy whether people must be told about the data."));if(best)o.append(el("li","Put in place: "+best.map(nm).join(" + ").toLowerCase()+"."));p.append(o);
+ p.append(el("h3","How sure we are"),el("p","Based on "+c.lines.toLocaleString("en-GB")+" log lines"+(c.unreadable?" ("+c.unreadable+" could not be read)":"")+". A person should confirm the findings before acting. The replay models this attack only and does not prove an attacker had no other way in. Alarms are assumed to be answered in 15 minutes. Control references are a working mapping, not an auditor's opinion."+(c.name.startsWith("Your logs")?"":" This is a demo with invented data.")));$("dlg").showModal()}
+$("rep").onclick=report;$("close").onclick=()=>$("dlg").close();$("print").onclick=()=>print();
+const live=location.protocol.startsWith("http");$("offline").hidden=live;$("form").hidden=!live;
+$("ownb").onclick=()=>{const o=$("own");o.hidden=!o.hidden;$("ownb").setAttribute("aria-expanded",!o.hidden)};
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(",")[1]||"");r.onerror=()=>no(Error("Could not read "+f.name));r.readAsDataURL(f)});
+$("form").onsubmit=async e=>{e.preventDefault();const m=$("msg"),b=e.target.querySelector("button");m.className="";m.textContent="Checking your logs…";b.disabled=true;
+ try{const files=await Promise.all([...$("files").files].map(async f=>({name:f.name,data:await b64(f)})));
+  const r=await fetch("/analyse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({files,trusted:$("trusted").value})}).catch(()=>{throw Error("Rewind is not running. Double-click start.bat and try again")});const d=await r.json();if(!r.ok)throw Error(d.error);
+  D.cases=D.cases.filter(c=>!c.name.startsWith("Your logs")).concat(d.cases);tabs();const read=d.lines.toLocaleString("en-GB")+(d.lines==1?" line read":" lines read")+(d.unreadable?", "+d.unreadable+" could not be read":"")+". ",w=d.watch.map(x=>x.titles.join(", "));
+  stop();on.clear();ci=d.cases.length?D.cases.length-d.cases.length:0;pos=C().steps.length;sync();
+  m.textContent=read+(d.cases.length?plural(d.cases.length,"attack")+" found. See “Your logs” below.":"No attack found. That does not prove there was none.")+(w.length?" On the watch list: "+w.join("; ")+".":"")}catch(x){m.className="bad";m.textContent=x.message+"."}b.disabled=false};
+if(D.cases.length){pos=C().steps.length;sync()}if(location.hash=="#report"&&D.cases.length)report();if(!D.cases.length){$("verdict").textContent="No attack found";$("verdict").className="safe";document.querySelector(".tape").hidden=document.querySelector(".two").hidden=true}
+</script></body></html>

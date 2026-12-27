@@ -1,0 +1,4 @@
+data/logs/
+data/answers/
+__pycache__/
+.pytest_cache/

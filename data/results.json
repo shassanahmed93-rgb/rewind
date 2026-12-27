@@ -1,0 +1,262 @@
+{
+ "own": {
+  "storefront": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "nightlogin": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 120,
+   "steps_found": 120,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "machinespeed": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "quietweek": {
+   "runs": 20,
+   "attack": false,
+   "alerted": 0,
+   "steps_total": 0,
+   "steps_found": 0,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "patient": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "sloppyadmin": {
+   "runs": 20,
+   "attack": false,
+   "alerted": 20,
+   "steps_total": 0,
+   "steps_found": 0,
+   "false_steps": 40,
+   "missed": {},
+   "watched": 0
+  },
+  "trapkey": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 60,
+   "steps_found": 60,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "trapfile": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 40,
+   "steps_found": 40,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 1
+  },
+  "traphonest": {
+   "runs": 20,
+   "attack": false,
+   "alerted": 0,
+   "steps_total": 0,
+   "steps_found": 0,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "crowded": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "slowkeys": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "slowguess": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 100,
+   "steps_found": 100,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "slowweb": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 20,
+   "steps_total": 80,
+   "steps_found": 80,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "unseentheft": {
+   "runs": 20,
+   "attack": true,
+   "alerted": 0,
+   "steps_total": 20,
+   "steps_found": 0,
+   "false_steps": 0,
+   "missed": {
+    "bulk_read": 20
+   },
+   "watched": 20
+  },
+  "traveller": {
+   "runs": 20,
+   "attack": false,
+   "alerted": 0,
+   "steps_total": 0,
+   "steps_found": 0,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  },
+  "homeworkers": {
+   "runs": 20,
+   "attack": false,
+   "alerted": 0,
+   "steps_total": 0,
+   "steps_found": 0,
+   "false_steps": 0,
+   "missed": {},
+   "watched": 0
+  }
+ },
+ "outside": "Outside check: on Anthropic's practice logs (384,092 web log lines), Rewind found both hidden attacks and raised no wrong incidents. It still fails that kit's full grade, passing 5 of 13 required checks, because the kit also expects someone to read the app's code, fire a test attack and write up the damage. Rewind only reads logs. This was not a blind test: hints about the attacks were visible before the rules were finished. The slow-attack rules were added after this score, and the score stayed the same.",
+ "ranking": {
+  "attacks": 50,
+  "types": 10,
+  "alone": [
+   {
+    "id": "imdsv2",
+    "stopped": 15,
+    "types": [
+     "storefront",
+     "patient",
+     "slowkeys"
+    ]
+   },
+   {
+    "id": "least",
+    "stopped": 15,
+    "types": [
+     "storefront",
+     "patient",
+     "slowkeys"
+    ]
+   },
+   {
+    "id": "alert",
+    "stopped": 15,
+    "types": [
+     "storefront",
+     "patient",
+     "slowkeys"
+    ]
+   },
+   {
+    "id": "mfa",
+    "stopped": 10,
+    "types": [
+     "nightlogin",
+     "slowguess"
+    ]
+   },
+   {
+    "id": "nokeys",
+    "stopped": 10,
+    "types": [
+     "nightlogin",
+     "slowguess"
+    ]
+   },
+   {
+    "id": "upload",
+    "stopped": 10,
+    "types": [
+     "machinespeed",
+     "slowweb"
+    ]
+   },
+   {
+    "id": "guard",
+    "stopped": 10,
+    "types": [
+     "nightlogin",
+     "slowguess"
+    ]
+   },
+   {
+    "id": "traps",
+    "stopped": 5,
+    "types": [
+     "trapkey"
+    ]
+   },
+   {
+    "id": "keep",
+    "stopped": 0,
+    "types": []
+   }
+  ],
+  "order": [
+   {
+    "id": "imdsv2",
+    "total": 15
+   },
+   {
+    "id": "mfa",
+    "total": 25
+   },
+   {
+    "id": "upload",
+    "total": 35
+   },
+   {
+    "id": "traps",
+    "total": 40
+   }
+  ]
+ }
+}
